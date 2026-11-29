@@ -10,6 +10,7 @@ Nasceu porque os softwares de EEG que usamos no Brasil não têm versão para Ma
 
 ## O que faz
 
+- Abre exames do **BW/Neurovirtual** direto do arquivo original (`.eeg`), com eventos e montagem (pasta `_ScoringData`)
 - Abre exames do **Neuromap/Neurotec** direto do arquivo original (`.EX0`, com eventos `.evt`, fases `.fas`, dados do paciente `.xml` e épocas do mapa `.fft`) e arquivos **EDF/EDF+**
 - Montagens: dupla banana, transversal, referenciais, auricular e média comum, mais montagens próprias e importação do arquivo de montagens do Neuromap (`MONTG*.DAT`)
 - Sensibilidade, velocidade, filtros e notch

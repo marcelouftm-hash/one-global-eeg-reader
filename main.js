@@ -5,17 +5,22 @@ const fs = require('fs');
 
 // Ao abrir um .EX0, devolve os arquivos do mesmo exame que estão na mesma pasta
 ipcMain.handle('eeg:siblings', async (_e, p) => {
-  if (!p || !/\.ex\d$/i.test(p)) return [];
+  if (!p || !/\.(ex\d|eeg)$/i.test(p)) return [];
   const dir = path.dirname(p);
-  const base = path.basename(p).replace(/\.[^.]+$/, '').toLowerCase();
+  const base = path.basename(p).replace(/\.[^.]+$/, '');
+  const low = base.toLowerCase();
   const out = [];
+  const add = (full, n) => { try { if (fs.statSync(full).size <= 20e6) out.push({ name: n, data: fs.readFileSync(full) }); } catch (e) {} };
+  // Neuromap: .evt, .fas, .xml, .fft ao lado do .EX0
   for (const n of fs.readdirSync(dir)) {
     const ext = path.extname(n).toLowerCase();
-    if (!['.evt', '.fas', '.xml', '.fft'].includes(ext)) continue;
-    if (n.replace(/\.[^.]+$/, '').toLowerCase() !== base) continue;
-    const full = path.join(dir, n);
-    if (fs.statSync(full).size > 20e6) continue;
-    out.push({ name: n, data: fs.readFileSync(full) });
+    if (['.evt', '.fas', '.xml', '.fft'].includes(ext) && n.replace(/\.[^.]+$/, '').toLowerCase() === low) add(path.join(dir, n), n);
+  }
+  // BW/Neurovirtual: eventos e montagens na subpasta <exame>_ScoringData
+  const sd = path.join(dir, base + '_ScoringData');
+  if (fs.existsSync(sd)) for (const n of fs.readdirSync(sd)) {
+    const ext = path.extname(n).toLowerCase();
+    if (ext === '.evxml' || ext === '.montages') add(path.join(sd, n), n);
   }
   return out;
 });
