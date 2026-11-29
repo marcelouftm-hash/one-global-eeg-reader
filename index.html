@@ -846,7 +846,7 @@ function render(c,W,H,st){
   if(st.meas&&st.meas.length===2&&st.meas[0].ch===ci){const ta=Math.min(st.meas[0].t,st.meas[1].t),tb=Math.max(st.meas[0].t,st.meas[1].t),ia=Math.max(0,Math.round(ta*fs)-a),ib=Math.min(d.length-1,Math.round(tb*fs)-a);
    if(ib-ia>=2){let mn=1e9,mx=-1e9,imn=ia,imx=ia,m=0;for(let i=ia;i<=ib;i++){const v=d[i];m+=v;if(v<mn){mn=v;imn=i}if(v>mx){mx=v;imx=i}}m/=(ib-ia+1);let zc=0;for(let i=ia+1;i<=ib;i++)if((d[i-1]-m)*(d[i]-m)<0)zc++;
     mres={ch:cc.label,y0,k,ta,tb,dur:tb-ta,pp:mx-mn,tmx:(a+imx)/fs,vmx:mx,tmn:(a+imn)/fs,vmn:mn,f:zc/2/((ib-ia)/fs)}}}
-  c.save();c.beginPath();c.rect(gut,y0-rh*1.6,pw,rh*3.2);c.clip();c.strokeStyle=C('--trace');c.lineWidth=st.lw||1;c.lineJoin='round';c.beginPath();
+  c.save();c.beginPath();c.rect(gut,0,pw,H);c.clip();c.strokeStyle=C('--trace');c.lineWidth=st.lw||1;c.lineJoin='round';c.beginPath();
   const i0=Math.floor(t0*fs)-a,i1=Math.min(b-a,Math.ceil((t0+sec)*fs)-a),spp=(i1-i0)/pw;
   if(spp<=1.5){for(let i=i0;i<i1;i++){const px=x((a+i)/fs),py=y0+d[i]*k;i===i0?c.moveTo(px,py):c.lineTo(px,py)}}
   else for(let p=0;p<pw;p++){const s=i0+Math.floor(p*spp),e=Math.min(i1,i0+Math.floor((p+1)*spp));if(e<=s)continue;let mn=1e9,mx=-1e9;for(let i=s;i<e;i++){const v=d[i];if(v<mn)mn=v;if(v>mx)mx=v}
