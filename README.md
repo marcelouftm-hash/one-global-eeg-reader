@@ -47,7 +47,7 @@ Nasceu porque os softwares de EEG que usamos no Brasil não têm versão para Ma
 - **Beta, para fins de estudo.** Não é dispositivo médico e não tem registro na ANVISA. É ferramenta de apoio e visualização. Confira no software oficial antes de laudar.
 - **Formato do Neuromap decifrado a partir de arquivos de exame**, sem acesso ao código do fabricante. Foi validado em 6 exames: o sinal é idêntico ao EDF exportado pelo próprio Neuromap, e o horário fica correto mesmo com pausas na gravação. Outros aparelhos ou configurações podem variar. Se o arquivo fugir do padrão conhecido, o leitor avisa.
 - **O mapeamento fica muito próximo ao do Neuromap, mas não é idêntico.** O percentual relativo difere em média menos de 2 pontos; o delta tende a sair um pouco maior.
-- **Ainda não lê o formato nativo do BW/Neurovirtual.** Exporte em EDF.
+- **Outros fabricantes** (Nihon Kohden, Micromed, Natus, Meditron…) ainda não são lidos no formato nativo. Exporte em EDF.
 - **Anotações e configurações ficam no navegador** de quem usa. Não são gravadas no arquivo do exame.
 - Sem garantia e sem suporte.
 
@@ -68,7 +68,7 @@ Nasceu porque os softwares de EEG que usamos no Brasil não têm versão para Ma
 Toda ajuda é bem-vinda, principalmente para:
 
 - validar em outros aparelhos e configurações;
-- incluir os principais aparelhos vendidos no Brasil (BW/Neurovirtual, Meditron e outros);
+- incluir os demais aparelhos vendidos no Brasil (Nihon Kohden, Micromed, Natus, Meditron e outros);
 - melhorar o mapeamento.
 
 Abra uma *issue* ou envie uma nova versão. **Não envie exames de pacientes.** Para testes, use exames anonimizados ou de voluntários.
