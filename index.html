@@ -678,7 +678,7 @@ const BW_CH=[['Fp1',0],['Fp2',1],['F3',2],['F4',3],['C3',4],['C4',5],['P3',6],['
 function isBW(buf){if(buf.byteLength<400)return false;const dv=new DataView(buf),hs=dv.getUint16(0,true);if(hs<64||hs>4096)return false;const fs=dv.getUint16(hs-10,true),nw=dv.getUint16(hs-8,true);if(!fs||!nw||fs>5000||nw>512)return false;const bs=16+fs*nw*2;return (buf.byteLength-hs)%bs===0}
 function parseBW(buf,x={}){
  const u8=new Uint8Array(buf),dv=new DataView(buf),hs=dv.getUint16(0,true),fs=dv.getUint16(hs-10,true),nw=dv.getUint16(hs-8,true),BS=16+fs*nw*2,nb=Math.floor((u8.length-hs)/BS);
- const warn=[];if(nw!==57)warn.push(`${nw} valores por amostra (esperado 57)`);if(dv.getUint32(hs-4,true)!==nb)warn.push('nº de blocos difere do cabeçalho');
+ const warn=[];if(nw!==57)warn.push(`${nw} valores por amostra (esperado 57)`);{const hn=dv.getUint32(hs-4,true);if(hn>nb)warn.push(`arquivo incompleto: ${nb} de ${hn} segundos — copie de novo do computador do BW`)}
  const keepX={};if(x.mont){const m=new Uint8Array(x.mont),ps=p=>{const n=m[p];if(!n||n>16||p+1+n>m.length)return null;const s=td.decode(m.subarray(p+1,p+1+n));return /^[\x20-\x7e]+$/.test(s)?[s.trim(),p+1+n]:null};
   for(let p=0;p<m.length-6;p++){const a=ps(p);if(!a)continue;const b=ps(a[1]);if(!b||!/^X\d$/.test(b[0]))continue;const c=ps(b[1]);if(!c)continue;
    if(/^REF/.test(c[0]))keepX[b[0]]=a[0];else{keepX[b[0]]=keepX[b[0]]||b[0];if(/^X\d$/.test(c[0]))keepX[c[0]]=keepX[c[0]]||c[0]}}}
@@ -820,7 +820,7 @@ function load(r,fname){hid=new Set();
  rec=r;recName=fname;try{user=JSON.parse(store.get('ann:'+fname+':'+r.start.getTime(),'[]'))||[]}catch(e){user=[]}pos=0;meas=[];pages=[];recName=fname;mapEp=[];fftEp=r.fft||[];if($('mp'))epLabel();$('empty').hidden=true;
  const fs=[...new Set(r.signals.map(g=>g.fs))].join('/');
  $('meta').textContent=`${fname} · ${r.name||'—'} · ${r.start.toLocaleDateString('pt-BR')} ${fmtT(0)} · ${fmtR(r.dur)} · ${r.signals.length} canais · ${fs} Hz`;
- if(r.warn){$('meta').textContent='⚠ Arquivo fora do padrão conhecido ('+r.warn+'). Confira no Neuromap antes de laudar. · '+$('meta').textContent;$('meta').style.color='var(--mark)';flash('Atenção: arquivo fora do padrão')}else $('meta').style.color='';
+ if(r.warn){$('meta').textContent='⚠ Arquivo fora do padrão conhecido ('+r.warn+'). Confira no '+(r.src==='BW'?'BW':'Neuromap')+' antes de laudar. · '+$('meta').textContent;$('meta').style.color='var(--mark)';flash('Atenção: arquivo fora do padrão')}else $('meta').style.color='';
  $('tl').max=Math.max(0,r.dur-S().page);resetLaudo();remont();
 }
 function remont(){if(!rec)return;hid=new Set();chans=buildMontage(rec,montDef($('mont').value)||MONT['Bipolar longitudinal']);draw()}
