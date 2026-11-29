@@ -1,0 +1,67 @@
+{
+  "name": "one-global-eeg-reader",
+  "productName": "One Global EEG Reader",
+  "version": "0.1.0",
+  "description": "Leitor de EEG gratuito (EDF/EDF+ e .EX0 compatível com Neuromap). Beta, para estudo.",
+  "main": "main.js",
+  "license": "GPL-3.0",
+  "author": "One Global EEG Reader",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "org.oneglobal.eegreader",
+    "productName": "One Global EEG Reader",
+    "files": [
+      "main.js",
+      "index.html"
+    ],
+    "directories": {
+      "buildResources": ".",
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.medical",
+      "identity": null,
+      "icon": "icon.png"
+    },
+    "dmg": {
+      "title": "One Global EEG Reader"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Science",
+      "icon": "icon.png"
+    }
+  }
+}

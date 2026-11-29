@@ -1,10 +1,12 @@
-# Leitor EEG (beta)
+# One Global EEG Reader (beta)
 
 Leitor de eletroencefalograma que roda no navegador, sem instalação e sem login. Funciona em Mac, Windows e Linux, em qualquer computador com navegador atualizado.
 
 Nasceu porque os softwares de EEG que usamos no Brasil não têm versão para Mac. Foi feito por um neurologista sem formação em programação, com ajuda de inteligência artificial. **Não há intenção de monetizar.** É de colega para colega.
 
 **Abrir o leitor:** use o link do GitHub Pages deste repositório, ou baixe o arquivo `index.html` e abra no navegador.
+
+**App para Mac e Windows:** baixe o `.dmg` ou o `.exe` na seção *Releases* (à direita). Na primeira vez, no Mac: botão direito no app → Abrir → Abrir.
 
 ## O que faz
 
@@ -15,6 +17,12 @@ Nasceu porque os softwares de EEG que usamos no Brasil não têm versão para Ma
 - Anotações no traçado, salvas por exame no navegador
 - Gravação de telas e geração de PDF com laudo, mapeamento e telas
 - Mapeamento no método do Neuromap: referência auricular (A1+A2)/2, épocas de 2 s e 6 bandas (Delta 0,5–3,5; Teta 4–7,5; Alfa 8–12,5; Beta1 13–19,5; Beta2 20–25,5; Beta3 26–31,5 Hz), em amplitude absoluta (µV) e relativa (%), mais histograma geral
+- **Remover canal com artefato:** clique no nome do canal; os outros ocupam o espaço. Trocar de montagem e voltar restaura todos
+- **Anonimizar:** exporta cópia do exame sem nome, nascimento e cadastro, em três formatos:
+  - EDF+ (abre em qualquer leitor de EEG);
+  - HTML com o leitor e o exame dentro (dois cliques e abre);
+  - **caso para estudo**: só visualização (montagens, filtros, sensibilidade, eventos), sem laudo nem mapa, adaptado ao celular e que abre direto no WhatsApp, inclusive no iPhone
+- Compressão sem perda: um exame de rotina de 15–20 min vira um arquivo de cerca de 9–11 MB
 - **Processamento 100% local:** o exame não sai do computador
 
 ## Atalhos
@@ -30,6 +38,8 @@ Nasceu porque os softwares de EEG que usamos no Brasil não têm versão para Ma
 | ↑ ↓ | sensibilidade |
 | E | mostrar/ocultar painel de eventos |
 | Esc | sair do modo atual |
+| clique no nome do canal | remover o canal (trocar de montagem restaura) |
+| deslizar o dedo | trocar de página no celular |
 
 ## Limitações
 
