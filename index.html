@@ -513,7 +513,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
  <label class="c">Notch <select id="notch"><option value="0">desl.</option><option value="60" selected>60 Hz</option><option value="50">50 Hz</option></select></label>
  <label class="c" title="Linhas de tempo do papel">Grade <select id="grid"><option value="3">fina + 1 s</option><option value="2">só 1 s</option><option value="1">só fina</option><option value="0">sem grade</option></select></label><label class="c" title="Calibração da tela: pixels por milímetro">px/mm <input id="pxmm" type="number" step="0.01" min="1" max="20"></label>
  <button id="home" aria-label="Início do exame" title="Início (Home ou ⌘←)">⏮</button><button id="prev" aria-label="Página anterior">◀</button><button id="next" aria-label="Próxima página">▶</button>
- <span class="sp"></span><button id="pg" title="Tecla G">Gravar página</button><button id="mp" class="tog" title="Tecla S: liga/desliga. Clique no traçado marca/desmarca 2 s">Épocas do mapa</button><button id="ann" class="tog" title="Tecla A: clique no traçado e digite a anotação">Anotar</button><button id="msr" class="tog" title="Tecla R: clique e arraste sobre a onda">Medir</button><button id="evtog" title="Mostrar/ocultar eventos (E)">Eventos</button><button id="anonbtn" title="Exportar cópia do exame sem dados do paciente (EDF)">Anonimizar</button><button id="montbtn">Montagens</button><button id="mapbtn" hidden></button><button id="laudo" class="pri">Laudo</button>
+ <span class="sp"></span><button id="pg" title="Tecla G">Gravar página</button><button id="mp" class="tog" title="Tecla S: liga/desliga. Clique no traçado marca/desmarca 2 s">Épocas do mapa</button><button id="ann" class="tog" title="Tecla A: clique no traçado e digite a anotação">Anotar</button><button id="msr" class="tog" title="Tecla R: clique e arraste sobre a onda">Medir</button><button id="evtog" title="Mostrar/ocultar eventos (E)">Eventos</button><button id="anonbtn" title="Exportar cópia do exame sem dados do paciente (EDF)">Anonimizar</button><button id="montbtn">Montagens</button><button id="mapbtn" hidden></button><button id="laudo" class="pri" title="Mapa e telas gravadas para estudo">Mapa e telas</button>
 </div>
 <main>
  <div id="view">
@@ -555,9 +555,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
  <div class="row"><button id="Acaso" title="Para grupos e aulas: abre o exame, troca montagem, filtro e sensibilidade, mas sem laudo, mapa ou edição. Mais leve e adaptado ao celular">Exportar caso (só visualização)</button><button id="Ahtml" title="Um único arquivo .html com o leitor e o exame: quem recebe dá dois cliques e o traçado já abre">Exportar HTML já aberto</button><button id="Ago" class="pri">Exportar EDF anônimo</button></div>
 </div></div>
 <div class="dlg" id="dlgL" hidden><div class="box wide">
- <h3>Laudo, mapa e telas <button id="Lclose" aria-label="Fechar">✕</button></h3>
- <div class="lg">
-  <div class="col">
+ <h3>Mapa e telas (estudo) <button id="Lclose" aria-label="Fechar">✕</button></h3>
+ <div class="lg" style="display:block;max-width:900px;margin:0 auto">
+  <div class="col" hidden style="display:none">
    <label>Modelo <select id="Lmod"></select></label>
    <div class="r3"><label>Paciente <input id="Lpac" type="text"></label><label>Sexo <input id="Lsex" type="text"></label><label>Nascimento <input id="Lnas" type="text"></label><label>Data <input id="Ldat" type="text"></label><label>Hora <input id="Lhor" type="text"></label></div>
    <label>Texto do laudo <span class="mut">(parágrafos separados por linha em branco; <code>**assim**</code> fica em negrito)</span><textarea id="Ltxt" rows="16"></textarea></label>
@@ -573,7 +573,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    <canvas id="Lmap"></canvas>
    <label class="ck"><input type="checkbox" id="Linct" checked> Incluir telas gravadas</label>
    <ul id="Lpages"></ul>
-   <div class="row"><button id="Lpdf" class="pri">Gerar PDF</button></div>
+   <div class="row"><button id="Lpdf" class="pri">Gerar PDF de estudo</button></div><p class="mut" style="margin-top:8px">Material para estudo e ensino. Não é laudo e não substitui o software oficial do aparelho. Mapas têm caráter ilustrativo.</p><div></div>
   </div>
  </div>
 </div></div>
@@ -1031,23 +1031,17 @@ function rich(doc,text,x,y,w,size,lh){
   const extra=li<lines.length-1&&gaps?(w-nat)/gaps:0;let xx=x;for(const z of ln){if(z.sp){xx+=wid(z)+extra;continue}doc.setFont('helvetica',z.b?'bold':'normal');doc.text(z.t,xx,y);xx+=wid(z)}y+=lh});
  return y}
 async function buildPDF(){
- await loadJsPDF();const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),g=id=>$(id).value.trim(),L=22,R=188,BL=[31,78,160];
- if(LOGO)try{doc.addImage(LOGO,'JPEG',L,10,20,20)}catch(e){}
- const hl=g('Lhdr').split('\n');let y=15;hl.forEach((l,i)=>{doc.setFont('helvetica',i?'normal':'bold');doc.setFontSize(i?10:11.5);doc.setTextColor(...(i?[0,0,0]:BL));doc.text(pdfSafe(l),118,y,{align:'center'});y+=5});
- doc.setTextColor(0);doc.setLineWidth(.3);doc.line(L+26,y-1.5,R,y-1.5);y=Math.max(y+8,42);
- doc.setFontSize(10.5);doc.setFont('helvetica','bold');doc.text(pdfSafe(g('Lpac')),L,y);y+=8;
- [['Sexo: ',g('Lsex')],['Nascimento: ',g('Lnas')],['Data do Exame: ',g('Ldat')],['Hora do Exame: ',g('Lhor')],['Técnica do Exame ',g('Ltec')]].forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(pdfSafe(k),L,y);const w=doc.getTextWidth(pdfSafe(k));doc.setFont('helvetica','normal');doc.text(pdfSafe(v||'—'),L+w,y);y+=5.2});
- y+=8;doc.setFont('helvetica','normal');doc.setFontSize(12.5);doc.setTextColor(...BL);doc.text(pdfSafe(g('Ltit')),105,y,{align:'center'});const tw=doc.getTextWidth(pdfSafe(g('Ltit')));doc.setDrawColor(...BL);doc.line(105-tw/2,y+1,105+tw/2,y+1);doc.setDrawColor(0);doc.setTextColor(0);y+=10;
- for(const par of g('Ltxt').split(/\n\s*\n/)){if(!par.trim())continue;if(y>250){doc.addPage();y=22}if(/^\*\*Conclus/.test(par.trim()))y+=5;y=rich(doc,par.replace(/\n/g,' '),L,y,R-L,10.5,5)+3.2}
- y=Math.max(y+14,236);if(y>262){doc.addPage();y=236}doc.setFontSize(10);doc.setFont('helvetica','bold');g('Lsig').split('\n').forEach(l=>{doc.text(pdfSafe(l),105,y,{align:'center'});y+=4.8});
- const cap=t=>{doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(pdfSafe(t),5,8)};
- if($('Lincm').checked){const q=mapNow(),c=document.createElement('canvas');c.width=2870;c.height=1900;drawMaps(c.getContext('2d'),c.width,c.height,q);
+ await loadJsPDF();const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});let first=true;
+ const NOTE='One Global EEG Reader - material de estudo, nao e laudo. Nao substitui o software oficial do aparelho.';
+ const pg=t=>{if(!first)doc.addPage('a4','landscape');first=false;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(pdfSafe(t),5,8);doc.setFontSize(8);doc.setTextColor(110);doc.text(pdfSafe(NOTE),148.5,206,{align:'center'});doc.setTextColor(0)};
+ if($('Lincm').checked){const q=mapNow(),c=document.createElement('canvas');c.width=2870;c.height=1900;
   const kk=$('Lkind').value==='both'?['abs','rel']:[$('Lkind').value];for(const kd of kk){drawMaps(c.getContext('2d'),c.width,c.height,q,kd);
-  doc.addPage('a4','landscape');cap(`${g('Lpac')} · ${g('Ldat')} · Mapeamento cerebral`);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',5,11,287,190)}
-  drawHist(c.getContext('2d'),c.width,c.height,q);doc.addPage('a4','landscape');cap(`${g('Lpac')} · ${g('Ldat')} · Histograma geral`);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',5,11,287,190)}
+  pg('Mapeamento (carater ilustrativo)');doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',5,11,287,190)}
+  drawHist(c.getContext('2d'),c.width,c.height,q);pg('Histograma geral (carater ilustrativo)');doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',5,11,287,190)}
  if($('Linct').checked){const PX=8,W=287*PX,H=186*PX,c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');
   for(const p of pages){const ch=buildMontage(rec,montDef(p.mont)||MONT['DUPLA-BANANA']);render(cx,W,H,{...p,chans:ch,pxmm:PX,font:22,lw:1.6,meas:[]});
-   doc.addPage('a4','landscape');cap(`${g('Lpac')} · ${g('Ldat')} · ${fmtT(p.t0)}-${fmtT(p.t0+p.sec)} · ${p.mont.replace('★ ','')} · ${p.sens} uV/mm · ${filt(p)}`);doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',5,11,287,186)}}
+   pg(`${fmtT(p.t0)}-${fmtT(p.t0+p.sec)} · ${p.mont.replace('★ ','')} · ${p.sens} uV/mm · ${filt(p)}`);doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',5,11,287,186)}}
+ if(first)throw new Error('Marque o mapa ou grave alguma tela (tecla G)');
  return doc.output('blob')}
 /* ===== Anonimizar: exporta EDF+ sem dados do paciente ===== */
 const asc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x20-\x7e]/g,'').trim();
@@ -1499,10 +1493,10 @@ $('Ahtml').onclick=()=>expHTML(false,$('Ahtml'));$('Acaso').onclick=()=>expHTML(
 cv.addEventListener('touchstart',e=>{if(e.touches.length===1){const t=e.touches[0];cv._sw=[t.clientX,t.clientY]}},{passive:true});
 cv.addEventListener('touchend',e=>{const s=cv._sw;cv._sw=null;if(!s||!rec)return;const t=e.changedTouches[0],dx=t.clientX-s[0],dy=t.clientY-s[1];if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?S().page:-S().page)},{passive:true});
 $('Lpdf').onclick=async()=>{const b=$('Lpdf');b.disabled=true;b.textContent='Gerando…';
- try{const blob=await buildPDF(),fn=`${($('Lpac').value||'EEG').trim()} - EEG ${$('Ldat').value.replace(/\//g,'-')}.pdf`;
+ try{const blob=await buildPDF(),fn='EEG - estudo.pdf';
   if(dl){try{await dl.save({filename:fn,data:blob});flash('PDF salvo')}catch(e){flash(e&&e.code==='declined'?'Download cancelado':'Não foi possível salvar: '+(e.message||e.code))}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
- catch(e){flash(e.message)}finally{b.disabled=false;b.textContent='Gerar PDF'}};
+ catch(e){flash(e.message)}finally{b.disabled=false;b.textContent='Gerar PDF de estudo'}};
 (async()=>{const x=document.getElementById('eegx');if(!x)return;
  const fail=m=>{const c=$('empty');c.hidden=false;c.querySelector('.card').innerHTML='<h2>Não consegui abrir o exame aqui</h2><p>'+m+'</p><p>No iPhone, abra pelo link no Safari. No computador, dê dois cliques no arquivo.</p>'};
  try{const caso=x.dataset.caso==='1';if(caso)document.documentElement.classList.add('caso');
