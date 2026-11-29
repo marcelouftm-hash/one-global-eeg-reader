@@ -501,7 +501,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
  <button id="inst" hidden>Instalar como app</button>
  <button id="opendir">Abrir pasta</button>
  <button id="open" class="pri">Abrir exame</button>
- <input id="file" type="file" multiple hidden>
+ <input id="file" type="file" multiple hidden accept=".EX0,.ex0,.EX1,.ex1,.edf,.EDF,.bdf,.BDF">
  <input id="dir" type="file" webkitdirectory hidden>
 </header>
 <div class="bar">
@@ -854,6 +854,7 @@ function savePage(){if(!rec)return;const o=S(),k=pos.toFixed(2)+o.mont;if(pages.
  pages.push({k,t0:pos,sec:o.page,mont:o.mont,sens:o.sens,lff:o.lff,hff:o.hff,notch:o.notch,hid:new Set(hid)});pages.sort((a,b)=>a.t0-b.t0);flash(`Página ${fmtT(pos)} gravada`);listEvents()}
 let ft;function flash(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(ft);ft=setTimeout(()=>$('toast').hidden=true,1600)}
 async function openFiles(list,pick){const fs=[...list];if(!fs.length)return;
+ if(window.eegNative&&!pick){const e0=fs.find(f=>/\.ex\d$/i.test(f.name));if(e0&&!fs.some(f=>/\.evt$/i.test(f.name))){try{for(const s of await window.eegNative.siblings(e0))fs.push(new File([s.data],s.name))}catch(err){}}}
  const base=f=>f.name.replace(/\.[^.]+$/,'').toLowerCase(),exs=fs.filter(f=>/\.ex\d$/i.test(f.name)&&f.size>1000);
  if(!pick&&exs.length>1){const box=$('empty');box.hidden=false;box.querySelector('.card').innerHTML='<h2>Escolha o exame</h2><p>Esta pasta tem '+exs.length+' exames.</p><div id="exlist" class="row" style="flex-direction:column;align-items:stretch"></div>';
   exs.sort((a,b)=>a.name.localeCompare(b.name)).forEach(f=>{const b=document.createElement('button');b.textContent=f.name.replace(/\.ex\d$/i,'')+'  ·  '+(f.size/1e6).toFixed(1)+' MB';b.style.textAlign='left';b.onclick=()=>openFiles(fs,f);$('exlist').append(b)});$('meta').textContent='Pasta com vários exames';return}
@@ -863,6 +864,7 @@ async function openFiles(list,pick){const fs=[...list];if(!fs.length)return;
   if(ex){const b=base(ex),pick=re=>fs.find(f=>base(f)===b&&re.test(f.name))||fs.find(f=>re.test(f.name));
    const e=pick(/\.evt$/i),fa=pick(/\.fas$/i),xm=pick(/\.xml$/i);xml=xm?await xm.text():'';
    r=parseEX0(await ex.arrayBuffer(),{evt:e&&await e.arrayBuffer(),fas:fa&&await fa.arrayBuffer(),xml});nm=ex.name;
+   if(!e&&!fa&&!window.eegNative)setTimeout(()=>flash('Aberto sem eventos e fases. Para trazê-los, selecione também o .evt e o .fas, ou use Abrir pasta. No app instalado isso é automático.'),600);
    const ff=pick(/\.fft$/i);if(ff){const ep=readFFT(await ff.arrayBuffer());const ok=ep.filter(x=>x.t<r.dur&&r.clock(x.t).toTimeString().slice(0,8)===x.clk);r.fft=ok.length===ep.length&&ok.length?ok.map(x=>x.t):[];if(ep.length&&!r.fft.length)setTimeout(()=>flash('O .fft não é deste exame: mapa em modo automático'),400)}}
   else{const f=fs.find(f=>/\.(edf|bdf|rec)$/i.test(f.name))||fs[0];r=parseEDF(await f.arrayBuffer());nm=f.name}
   if(!r.signals.length)throw new Error('Sem canais de sinal');

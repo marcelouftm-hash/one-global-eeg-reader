@@ -19,6 +19,7 @@
     "productName": "One Global EEG Reader",
     "files": [
       "main.js",
+      "preload.js",
       "index.html"
     ],
     "directories": {
