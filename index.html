@@ -843,7 +843,7 @@ function render(c,W,H,st){
  return {gut,pw,t0,sec,rh,n,vis:ch}
 }
 function draw(){
- const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,innerWidth<900?2:3);cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
  if(rec){const o=S();pos=Math.min(pos,Math.max(0,rec.dur-o.page));pos=Math.max(0,pos)}
  geom=render(ctx,r.width,r.height,{...S(),t0:pos,sec:S().page,chans,meas,eps:mapEp,hid});
  if(rec){$('tl').value=pos;$('stat').textContent=`${fmtT(pos)} · ${fmtR(pos)} / ${fmtR(rec.dur)}`}
@@ -1479,11 +1479,13 @@ $('Lpdf').onclick=async()=>{const b=$('Lpdf');b.disabled=true;b.textContent='Ger
   if(dl){try{await dl.save({filename:fn,data:blob});flash('PDF salvo')}catch(e){flash(e&&e.code==='declined'?'Download cancelado':'Não foi possível salvar: '+(e.message||e.code))}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
  catch(e){flash(e.message)}finally{b.disabled=false;b.textContent='Gerar PDF'}};
-(()=>{const x=document.getElementById('eegx');if(!x)return;
+(async()=>{const x=document.getElementById('eegx');if(!x)return;
  const fail=m=>{const c=$('empty');c.hidden=false;c.querySelector('.card').innerHTML='<h2>Não consegui abrir o exame aqui</h2><p>'+m+'</p><p>No iPhone, abra pelo link no Safari. No computador, dê dois cliques no arquivo.</p>'};
  try{const caso=x.dataset.caso==='1';if(caso)document.documentElement.classList.add('caso');
-  const s=atob(x.textContent.replace(/\s+/g,''));let u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);
-  if(x.dataset.gz==='1')u8=gunzip(u8);
+  const t0=performance.now(),b64s=x.textContent.replace(/\s+/g,'');let u8=null;
+  try{u8=new Uint8Array(await (await fetch('data:application/octet-stream;base64,'+b64s)).arrayBuffer())}catch(e){}
+  if(!u8||!u8.length){const s=atob(b64s);u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i)}
+  if(x.dataset.gz==='1'){let ok=null;if(typeof DecompressionStream!=='undefined'){try{ok=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){ok=null}}u8=ok&&ok.length?ok:gunzip(u8)}
   if(x.dataset.fmt==='dz1')u8=dzDec(u8);
   const r=parseEDF(u8.buffer);if(!r.signals.length)throw new Error('sem canais');r.sex=r.sex||'';r.birth='';
   load(r,x.dataset.name||'exame.edf');
