@@ -93,7 +93,7 @@ code{font:13px "IBM Plex Mono",monospace}
 @media(max-height:500px){.caso header{padding:4px 10px}.caso h1{font-size:14px}.caso #meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.caso .bar{padding:4px 10px;gap:4px 6px;font-size:0}.caso .bar select,.caso .bar button{font-size:12px;padding:2px 6px;min-height:0}}
 @media(max-width:760px){.caso header{padding:6px 10px;gap:6px}.caso h1{font-size:15px}.caso #meta{font-size:11px;white-space:normal}.caso .bar{gap:4px 8px;padding:6px 10px;font-size:12px}.caso .bar select,.caso .bar button{font-size:12px;padding:3px 6px;min-height:0}.caso aside{max-height:110px}.caso #view{min-height:72vh}}
 @media(max-width:760px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:200px}#view{min-height:55vh}body{overflow:auto}html,body{height:auto}}
-</style>
+.aviso{background:color-mix(in srgb,#e0a100 14%,transparent);border-left:3px solid #e0a100;padding:8px 10px;border-radius:6px;margin:8px 0}.aviso-rod{margin-left:auto;font-size:11px;opacity:.65;white-space:nowrap}#dlgAviso{max-width:520px}#dlgAviso li{margin:4px 0}@media (max-width:700px){.aviso-rod{display:none}}</style>
 <script>/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
@@ -520,8 +520,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   <canvas id="cv"></canvas>
   <div id="empty">
    <div class="card">
-    <h2>Abra um exame do Neuromap ou um EDF</h2>
-    <p>Neuromap: arraste a pasta do exame ou selecione juntos o .EX0, .evt, .fas e .xml. EDF: um arquivo só. Tudo é lido neste navegador e nada é enviado para lugar nenhum.</p>
+    <h2>Abra um exame do Neuromap, do BW ou um EDF</h2>
+    <p class="aviso"><b>Ferramenta de estudo e ensino.</b> Não gera laudo, não é dispositivo médico e não substitui o software oficial do aparelho. A interpretação do exame é sempre do médico.</p>
+    <p>Neuromap: arraste a pasta do exame ou selecione juntos o .EX0, .evt, .fas e .xml. BW: o arquivo .eeg (com a pasta _ScoringData, se houver). EDF: um arquivo só. Tudo é lido neste navegador e nada é enviado para lugar nenhum.</p>
     <div class="row"><button class="pri" id="open2">Escolher arquivos</button><button id="demo">Ver traçado de exemplo</button></div>
     <small>Atalhos: <kbd>←</kbd><kbd>→</kbd> página · <kbd>⌘←</kbd> início · <kbd>G</kbd> grava tela · <kbd>S</kbd> período do mapa · <kbd>↑</kbd><kbd>↓</kbd> sensibilidade · <kbd>M</kbd> marca evento no cursor · <kbd>A</kbd> anotar (clique no traçado) · <kbd>R</kbd> medir (clique e arraste) · <kbd>S</kbd> marcar épocas do mapa (clique) · clique no nome do canal para removê-lo (artefato); trocar de montagem e voltar restaura.</small>
    </div>
@@ -577,9 +578,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   </div>
  </div>
 </div></div>
+<dialog id="dlgAviso"><h3>Antes de usar</h3><ul>
+<li>Este leitor é uma <b>ferramenta de estudo e ensino</b>, em versão beta.</li>
+<li><b>Não gera laudo</b>, não é dispositivo médico e não tem registro na Anvisa.</li>
+<li>Não substitui o software oficial do aparelho. O laudo deve ser feito e conferido no sistema oficial.</li>
+<li>A interpretação do exame é sempre do médico. Mapas quantitativos têm caráter ilustrativo.</li>
+<li>Tudo roda neste computador: nenhum exame é enviado para a internet.</li>
+</ul><div class="row" style="justify-content:flex-end"><button class="pri" id="avisoOk">Li e concordo</button></div></dialog>
 <footer>
  <input id="tl" type="range" min="0" max="0" step="0.1" value="0" aria-label="Posição no exame">
  <div id="stat">—</div>
+ <span class="aviso-rod">Material de estudo · não é laudo</span>
 </footer>
 <script>
 (()=>{
@@ -1510,6 +1519,9 @@ $('Lpdf').onclick=async()=>{const b=$('Lpdf');b.disabled=true;b.textContent='Ger
   if(caso&&innerWidth<900){document.body.classList.add('noev');const land=innerWidth>innerHeight;$('page').value=land?'10':'5';$('sens').value=land?'30':'15';['page','sens'].forEach(i=>$(i).dispatchEvent(new Event('change')));if(!land&&innerWidth<700)setTimeout(()=>flash('Dica: gire o celular para ver melhor'),1500)}}
  catch(e){fail('Erro: '+((e&&e.message)||e))}})();
 })();
+(()=>{try{const d=document.getElementById('dlgAviso'),x=document.getElementById('eegx'),k='eegAvisoOk';
+ if(x&&x.hasAttribute('data-caso'))return;let ok=null;try{ok=localStorage.getItem(k)}catch(e){}
+ if(!ok&&d&&d.showModal){d.addEventListener('cancel',e=>e.preventDefault());document.getElementById('avisoOk').onclick=()=>{try{localStorage.setItem(k,'1')}catch(e){}d.close()};d.showModal()}}catch(e){}})();
 </script>
 </body>
 </html>
